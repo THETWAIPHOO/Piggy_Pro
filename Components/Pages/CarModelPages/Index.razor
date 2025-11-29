@@ -1,0 +1,40 @@
+﻿@page "/carmodels"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using Piggy_Pro.Domain
+@using Piggy_Pro.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<Piggy_Pro.Data.Piggy_ProContext> DbFactory
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="carmodels/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.CarModel">
+    <PropertyColumn Property="carmodel => carmodel.Name" />
+    <PropertyColumn Property="carmodel => carmodel.DateCreated" />
+    <PropertyColumn Property="carmodel => carmodel.DateUpdated" />
+    <PropertyColumn Property="carmodel => carmodel.CreatedBy" />
+    <PropertyColumn Property="carmodel => carmodel.UpdatedBy" />
+
+    <TemplateColumn Context="carmodel">
+        <a href="@($"carmodels/edit?id={carmodel.Id}")">Edit</a> |
+        <a href="@($"carmodels/details?id={carmodel.Id}")">Details</a> |
+        <a href="@($"carmodels/delete?id={carmodel.Id}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private Piggy_ProContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}
